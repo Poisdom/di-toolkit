@@ -272,6 +272,99 @@ const ENTREGA = [
 $('entrega-list').innerHTML = ENTREGA.map(([title, items]) => `<div class="phase">${title}</div><ol class="steps">${items.map(([t, s]) =>
   `<li class="step"><input type="checkbox"><div><div class="hd"><b>${t}</b></div>${s ? `<div class="bd"><ul><li>${s}</li></ul></div>` : ''}</div></li>`).join('')}</ol>`).join('');
 
+// ---- Tarea 38/39 · reductora: the solved gearbox, part by part (values from the handed-in Task 39 drawing)
+// [title, calculator ids, hand steps, drawing rows]
+const REDUCTORA = [
+  ['Engranaje soldado · T38', ['engranaje', 'soldadura'], [
+    ['Módulo transversal', 'mt = m / cos β = 5 / cos 20° = 5.321'],
+    ['Diámetro primitivo', 'dp = z · mt = 21 × 5.321 = <b>111.74</b>'],
+    ['Diámetro exterior', 'de = dp + 2m = 111.74 + 10 = <b>121.74</b>'],
+    ['Toolbox', 'DIN helical gear 5M 21T 20HA 20PA 15FW · la mano no la da el enunciado: RH'],
+    ['Soldadura en el Ø65', 'a 4, 2 cordones de 80 con hueco 25 por lado: 2 × (80 + 25) = 210 ≥ π × 65 = 204.2 ✔'],
+  ], [
+    ['Hoja del eje', [['Asiento del engranaje', tv('Ø65', '0.000', '-0.030', 'h7')]]],
+    ['Hoja del engranaje', [['Agujero', tv('Ø65', '+0.046', '0.000', 'H8')], ['Ancho', '<span class="big">15</span>'],
+      ['Tabla GEAR DATA', '<span class="small">m 5 · z 21 · β 20° RH · α 20° · dp 111.74 · de 121.74 · b 15</span>']]],
+    ['Conjunto', [['Soldadura, a cada lado', '<span class="big">4 2x80(25)</span>'], ['Tabla de soldaduras', '<span class="big">4X80(25){320}</span>']]],
+  ]],
+  ['Polea y chaveta · T38', ['engranaje', 'chaveta'], [
+    ['Polea Z de unos 111 (como el engranaje)', 'tabla de la correa Z: D 118 · β 38° · a 10 · b 6 · h 12 · c 13'],
+    ['Asiento de la polea', 'el profesor agranda el eje a <b>Ø40</b>'],
+    ['Chaveta DIN 6885 (Ø38–44)', 'b × h = 12 × 8 · t1 5 · t2 3.3 · largo mínimo 32 → <b>A12 x 8 x 32</b>'],
+    ['Fondo del chavetero en el eje', '40 − t1 = 40 − 5 = <b>35</b>'],
+    ['Fondo del chavetero en el cubo', '40 + t2 = 40 + 3.3 = <b>43.3</b>'],
+  ], [
+    ['Hoja del eje', [['Asiento de la polea', tv('Ø40', '0.000', '-0.025', 'h7')], ['Chavetero · ancho', tv('12', '+0.043', '0.000', 'H9')],
+      ['Chavetero · fondo desde abajo', tv('35', '0.0', '-0.2')], ['Chavetero · largo', '<span class="big">32</span>']]],
+    ['Hoja de la polea', [['Agujero', tv('Ø40', '+0.039', '0.000', 'H8')], ['Chavetero · ancho', tv('12', '+0.120', '+0.050', 'D10')],
+      ['Chavetero · fondo', tv('43.3', '+0.2', '0.0')], ['Garganta', '<span class="big">Ø118 · 38°</span>']]],
+    ['Lista de materiales', [['Chaveta', '<span class="mono">Parallel key A12 x 8 x 32 DIN 6885</span>']]],
+  ]],
+  ['Caja y asientos de los rodamientos · T39', ['rodamiento'], [
+    ['Aro exterior Ø90 (ISO 492)', '0 / −15 µm'],
+    ['Juego máximo ≤ 34', 'ES − (−15) ≤ 34 → ES ≤ 19'],
+    ['Juego mínimo ≥ 2', 'EI − 0 ≥ 2 → EI ≥ 2'],
+    ['Letra G en Ø90', 'EI = +12 ✔'],
+    ['Sube el IT', 'G5 12/27 ✘ · G4 12/22 ✘ · G3 12/18 ✔ → <b>90 G3</b>, juego 12 a 33'],
+    ['SolidWorks no tiene G3', 'cota con desviaciones +0.018 / +0.012 escritas a mano y el texto « G3» detrás'],
+    ['Eje (de las tareas anteriores)', '50 k5 (+13 / +2) con el aro interior 0 / −12 → apriete 2 a 25'],
+  ], [
+    ['Hoja de la caja', [['Caja', '<span class="big">Ø150 × 70 · interior Ø80</span>'], ['Alojamientos, uno por cara', tv('Ø90', '+0.018', '+0.012', 'G3')],
+      ['Fondo de cada alojamiento', '<span class="big">20</span> <span class="small">= B del rodamiento</span>']]],
+    ['Hoja del eje', [['Asientos de los rodamientos', tv('Ø50', '+0.013', '+0.002', 'k5')]]],
+  ]],
+  ['Retén · T39', [], [
+    ['Uno por rodamiento', 'en el eje de Ø50 → retén radial DIN 3760 forma A, d1 = 50'],
+    ['Exterior y ancho', 'tabla del fabricante para d1 50 → <b>50 × 72 × 8</b>'],
+    ['Material', 'NBR (caucho nitrilo), el normal para aceite'],
+    ['No está en el Toolbox', 'pieza propia con el nombre «DIN 3760 A 50x72x8», así sale bien en la lista de materiales'],
+    ['Alojamiento', 'el Ø72 en H8 (DIN 3760 / ISO 6194-1) y tan hondo como el retén: 8'],
+  ], [
+    ['Hoja de la tapa', [['Cajera del retén', tv('Ø72', '+0.046', '0.000', 'H8')], ['Profundidad', '<span class="big">8</span>']]],
+    ['Lista de materiales', [['Retén, 2 uds.', '<span class="mono">DIN 3760 A 50x72x8 · NBR</span>']]],
+  ]],
+  ['Tapa y tornillos · T39', [], [
+    ['Tapa, una por cara', 'disco Ø130 × 10: menor que la caja (Ø150), mayor que el alojamiento (Ø90)'],
+    ['Retén dentro', 'cajera Ø72 H8 de 8; el resto, Ø66 pasante: el reborde sujeta el retén y el eje Ø50 pasa holgado'],
+    ['Tornillos', '4 por tapa, <b>DIN 912 M6 x 16</b> del Toolbox → 8 en total'],
+    ['Agujeros de paso', 'Ø6.6 (ISO 273, serie media para M6) sobre una circunferencia Ø104'],
+    ['Roscas en la caja', 'M6 con 12 de rosca y broca Ø5 de 15, en cada cara, sobre el mismo Ø104'],
+    ['Rosca que agarra', '16 − 10 de tapa = 6 (= 1 × d, justo)'],
+  ], [
+    ['Hoja de la tapa', [['Tapa', '<span class="big">Ø130 × 10</span>'], ['Agujeros', '<span class="big">4x Ø6.6 THRU</span> <span class="small">sobre Ø104</span>'],
+      ['Paso del eje', '<span class="big">Ø66</span>']]],
+    ['Hoja de la caja', [['Roscas, en cada cara', '<span class="big">4x M6 ↧12 (Ø5 ↧15)</span> <span class="small">sobre Ø104</span>']]],
+    ['Lista de materiales', [['Tornillos, 8 uds.', '<span class="mono">DIN 912 M6 x 16</span>']]],
+  ]],
+  ['Circlips · T39', ['anillo'], [
+    ['Anillo', 'eje Ø50 → <b>DIN 471 - 50 x 2</b>, uno por rodamiento'],
+    ['Ranura', 'd2 Ø47 h12 · m 2.15 H13 · profundidad (50 − 47) / 2 = 1.5'],
+    ['Posición', 'a 20 del collar = B del rodamiento: el anillo pega al aro interior'],
+  ], [
+    ['Hoja del eje', [['Ranura · fondo', tv('Ø47', '0.00', '-0.25', 'h12')], ['Ranura · ancho', tv('2.15', '+0.14', '0.00', 'H13')],
+      ['Ranura · posición, a cada lado', '<span class="big">20</span> <span class="small">del collar</span>']]],
+    ['Lista de materiales', [['Anillo, 2 uds.', '<span class="mono">Circlip DIN 471 - 50 x 2</span>']]],
+  ]],
+  ['Plano: 6 hojas', [], [
+    ['Conjunto · A3', 'sección A-A, globos, lista de materiales (11 posiciones) y tabla de soldaduras'],
+    ['Eje · A4', 'asientos k5 / h7, chavetero con sección B-B, ranuras de los circlips'],
+    ['Engranaje · A4', 'agujero H8, ancho y tabla GEAR DATA'],
+    ['Polea · A4', 'garganta, agujero H8 y chavetero con sección C-C'],
+    ['Caja · A3', 'alojamientos G3 y roscas, sección D-D'],
+    ['Tapa · A4', 'cajera del retén y agujeros, sección E-E · rodamientos, chaveta, retenes, circlips y tornillos sin hoja: van en la lista'],
+  ], []],
+  ['Lo que quedó flojo', [], [
+    ['Caja de una pieza', 'no se puede montar: el engranaje no pasa por los bordes del Ø80. En real, caja partida'],
+    ['Rosca corta', 'el M6 x 16 agarra 6; un M6 x 20 agarraría 10 y cabe en los 12 de rosca'],
+    ['Chaveta', 'la de 32 (el mínimo del profesor) es más larga que el cubo de la polea (13)'],
+    ['Lista de materiales', 'la fila de los tornillos del Toolbox sale sin material ni peso'],
+    ['Explosionado', 'las líneas de explosión se ponen a mano'],
+    ['Tabla de soldaduras', 'sale {320} con Q 1; el profesor pone {160} con Q 2 (lo mismo, contado por lado)'],
+  ], []],
+];
+$('red-list').innerHTML = REDUCTORA.map(([title, calcs, steps, plano], i) => `<details class="sec"${i ? '' : ' open'}><summary><h2>${title}</h2></summary><div class="sec-b">
+  ${stepsHtml(steps)}${plano.length ? planoHtml(plano) : ''}${calcs.length ? `<p class="small">Con otros números: ${calcs.map(id => `<a href="#/${id}">${esc(BY[id].title)}</a>`).join(' · ')}</p>` : ''}</div></details>`).join('');
+
 // ---- checklists (any section with data-list); "Borrar marcas" can be undone for 5 s
 // shortcut: ticks are stored by position, so adding or reordering steps shifts old marks; give steps ids if lists start changing often
 document.querySelectorAll('[data-list]').forEach(sec => {
@@ -320,7 +413,8 @@ $('copy').addEventListener('click', () => {
 // ---- routing: #/examen[/topic], #/calculadoras, #/<calculator id>, #/consulta, #/tabla, #/entrega, #/ejercicio/<page>
 // #/ (and anything unknown) opens Examen until the day of the control, Calculadoras afterwards
 const ROUTES = { calculadoras: ['v-calcs', 'calculadoras', 'Calculadoras'], consulta: ['v-consulta', 'consulta', 'Consulta'],
-  tabla: ['v-tabla', 'consulta', 'Tabla Ø 7–200'], entrega: ['v-entrega', 'consulta', 'Antes de entregar'] };
+  tabla: ['v-tabla', 'consulta', 'Tabla Ø 7–200'], entrega: ['v-entrega', 'consulta', 'Antes de entregar'],
+  reductora: ['v-reductora', 'consulta', 'Tarea 38/39 · Reductora'] };
 for (const [id, t] of EJ) ROUTES['ejercicio/' + id] = ['v-' + id, 'consulta', t];
 const home = () => new Date().toLocaleDateString('sv') <= EXAM.date ? 'examen' : 'calculadoras';
 let cur = '';

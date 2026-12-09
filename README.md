@@ -41,6 +41,7 @@ Cada página tiene arriba tus datos y la respuesta. Debajo, en secciones que se 
 ### Consulta
 - **Tabla Ø 7–200**: chaveta, circlip, h9 / D10 y soldadura para cada diámetro.
 - **Antes de entregar**: lista de comprobación del plano y de los archivos.
+- **Tarea 38/39 · Reductora**: la reductora resuelta parte por parte (engranaje, polea, caja G3, retén, tapa, circlips) con lo que va en el plano.
 - **Ejercicio guiado del Control 2**: tus medidas, los pasos en SolidWorks y el ejemplo del profesor.
 
 ## Usarlo sin internet
