@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#182026" media="(prefers-color-scheme: dark)">
 <title>DI Toolkit</title>
-<meta name="description" content="Calculadoras de Dibujo Industrial (ISO 286, DIN 6885, DIN 471, ISO 2553, rodamientos, engranajes) con el método a mano, el croquis y lo que va en el plano.">
+<meta name="description" content="Calculadoras de Dibujo Industrial (ISO 286, DIN 6885, DIN 471, ISO 2553, rodamientos, engranajes, neumática y tuberías) con el método a mano, el croquis y lo que va en el plano.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
 <header class="top">
   <a class="brand" href="#/"><span class="mark" aria-hidden="true">DI</span><span class="name">DI Toolkit</span></a>
   <nav class="tabsnav" aria-label="Secciones">
-    <a href="#/examen" data-top="examen">Examen <span class="when">23/11</span></a>
+    <a href="#/examen" data-top="examen">Examen <span class="when"></span></a>
     <a href="#/calculadoras" data-top="calculadoras">Calculadoras</a>
     <a href="#/consulta" data-top="consulta">Consulta</a>
   </nav>
@@ -29,8 +29,8 @@
 <!-- ================= EXAMEN (exam.js + app.js) ================= -->
 <section class="view" id="v-examen" aria-labelledby="h-examen" hidden>
   <header class="exam-h">
-    <div><h1 id="h-examen">Control del lunes 23/11</h1>
-      <p>Se resuelve a mano, sin SolidWorks. Son los cinco cambios que anunció el profesor sobre la solución con rodamientos, en el orden en que salen en el problema. Los datos están enlazados: si cambias el rodamiento, cambia el circlip; si cambias el agujero de la polea, cambian la chaveta y la tuerca.</p></div>
+    <div><h1 id="h-examen"></h1>
+      <p id="ex-intro"></p></div>
     <div class="exam-prog"><span id="ex-count" aria-live="polite"></span><div class="prog" aria-hidden="true"><i id="ex-bar"></i></div></div>
   </header>
   <div class="exam">
@@ -341,7 +341,14 @@ MODEL: axis keyway depth t1 is 3.1, DIN says 3</div>
 <script src="calc/engranaje.js"></script>
 <script src="calc/rodamiento.js"></script>
 <script src="calc/tuerca.js"></script>
+<script src="calc/_tubos.js"></script>
+<script src="calc/cilindro.js"></script>
+<script src="calc/valvula.js"></script>
+<script src="calc/tubo.js"></script>
+<script src="calc/sch.js"></script>
+<script src="calc/isometria.js"></script>
 <script src="exam.js"></script>
+<script src="exam4.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

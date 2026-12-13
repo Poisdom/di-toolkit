@@ -1,4 +1,4 @@
-// DI Toolkit shell: state, router, the three top sections (Examen 23/11 · Calculadoras · Consulta), the calculator page
+// DI Toolkit shell: state, router, the three top sections (Examen · Calculadoras · Consulta), the calculator page
 // (data + answer, then folding sections), the exam topics (exam.js), the guided exercise of Control 2.
 // To add a calculator: write calc/<id>.js (copy calc/anillo.js: CALCS.push({ id, group, title, norma, casos, form, run, mano, ... }))
 // and add its <script> line in index.html. List, page, route and saved inputs come from that. node test.js checks it.
@@ -17,7 +17,7 @@ if ('hole' in S || 'wn' in S) {   // v1 kept everything flat
 }
 // v3 shared one Ø across every calculator; now each keeps its own (S.d stays as the guided exercise's Ø)
 for (const c of CALCS) S[c.id] = { d: String(S.d ?? 50), ...c.defaults, ...S[c.id] };
-S.exam = { ...EXAM.defaults, ...S.exam };
+for (const X of EXAMS) S[X.key] = { ...X.defaults, ...S[X.key] };   // each exam keeps its inputs: S.exam (23/11), S.c4 (Control 4)
 const get = k => k.split('.').reduce((o, p) => o == null ? o : o[p], S) ?? '';
 function set(k, v) {
   const ps = k.split('.'); let o = S;
@@ -64,7 +64,7 @@ const EJ = [['medidas', 'Tus medidas', 'Ø y asiento → tu eje y tu polea a esc
 const stepsHtml = st => `<ol class="hand">${st.map(([t, h]) => `<li><b>${t}</b><span>${h}</span></li>`).join('')}</ol>`;
 const factsHtml = rows => rows.map(([k, v, s]) => `<div><dt>${k}</dt><dd><b>${v}</b>${s ? `<span>${s}</span>` : ''}</dd></div>`).join('');
 const LEGEND = `<p class="legend"><span><i style="background:var(--you)"></i>lo que modelas y acotas</span><span><i style="background:var(--cl)"></i>tolerancia</span><span><i style="background:var(--grey)"></i>geometría que ya venía dada</span></p>`;
-const sketchesHtml = sk => LEGEND + `<div class="sketches">${sk.map(([t, s, svg]) => `<figure class="sk"><figcaption>${t}<span>${s}</span></figcaption>${svg}</figure>`).join('')}</div>`;
+const sketchesHtml = (sk, legend = true) => (legend ? LEGEND : '') + `<div class="sketches">${sk.map(([t, s, svg]) => `<figure class="sk"><figcaption>${t}<span>${s}</span></figcaption>${svg}</figure>`).join('')}</div>`;
 const planoHtml = pl => `<div class="tw"><table class="plano"><thead><tr><th scope="col">Cota</th><th scope="col">Se escribe</th></tr></thead><tbody>${pl.map(([sheet, rows]) =>
   `<tr class="sheet"><th colspan="2" scope="colgroup">${sheet}</th></tr>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}`).join('')}</tbody></table></div>`;
 // a folding section; re-renders only fill its body, so what he opened stays open
@@ -83,7 +83,7 @@ function buildCalc(c) {
       <section class="data" aria-labelledby="h-c1"><h2 id="h-c1">Tus datos</h2><div class="form">${c.form()}</div></section>
       <section class="answer" aria-labelledby="h-c2"><h2 id="h-c2">Respuesta</h2><div class="alerts" id="c-alerts" aria-live="polite"></div><dl class="facts" id="c-tiles"></dl></section>
     </div>
-    <div class="secs" id="c-out">${c.mano ? sec('c-mano', 'Cómo se hace a mano') : ''}${sec('c-sk', 'Croquis', true)}${sec('c-plano', 'Lo que escribes en el plano')}${sec('c-more', 'Valores y Toolbox')}${sec('c-src', 'Norma y de dónde salen los números')}</div>`;
+    <div class="secs" id="c-out">${c.mano ? sec('c-mano', 'Cómo se hace a mano') : ''}${sec('c-sk', 'Croquis', true)}${sec('c-plano', c.planoTitle || 'Lo que escribes en el plano')}${sec('c-more', 'Valores y Toolbox')}${sec('c-src', 'Norma y de dónde salen los números')}</div>`;
   bind($('v-calc'));
 }
 function renderCalc(c) {
@@ -97,7 +97,7 @@ function renderCalc(c) {
   $('c-alerts').innerHTML = (r.alerts || []).map(alertBox).join('');
   $('c-tiles').innerHTML = factsHtml(r.tiles);
   if (c.mano) $('c-mano-b').innerHTML = stepsHtml(c.mano(d, S[c.id], S));
-  $('c-sk-b').innerHTML = sketchesHtml(r.sketches);
+  $('c-sk-b').innerHTML = sketchesHtml(r.sketches, c.legend !== false);
   $('c-plano-b').innerHTML = planoHtml(r.plano);
   $('c-more').hidden = !r.more;
   $('c-more-b').innerHTML = r.more || '';
@@ -105,49 +105,57 @@ function renderCalc(c) {
   $('c-src-b').innerHTML = `<div class="norma"><div class="src">${r.source}<p class="ok">Comprobado con los casos conocidos de <span class="mono">test/${esc(c.casos)}</span> (<span class="mono">node test.js</span>).</p></div>${fg ? `<figure class="fig"><div class="pic"><img src="${fg[0]}" width="${fg[1]}" height="${fg[2]}" loading="lazy" alt="${esc(fg[3])}"></div><figcaption><p class="small">${esc(fg[4])}</p></figcaption></figure>` : ''}</div>`;
 }
 
-// ---- Examen: the 5 topics of Monday's control (exam.js) on one linked data set, ticked off as he learns them
+// ---- Examen: each control in EXAMS (exam4.js = Control 4, exam.js = 23/11) as topics on one linked data set, ticked off as he learns them
 const TK = (() => { try { return JSON.parse(store.get('ditk-exam-ticks') || '{}'); } catch (e) { return {}; } })();
-const TOP = Object.fromEntries(EXAM.topics.map(t => [t.id, t]));
-let exT = null;
+const TOP = Object.fromEntries(EXAMS.flatMap(X => X.topics.map(t => [t.id, [X, t]])));
+const today = () => new Date().toLocaleDateString('sv');
+// the next control still to come, else the most recent one
+const curExam = () => EXAMS.filter(X => X.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1)[0] || [...EXAMS].sort((a, b) => a.date < b.date ? 1 : -1)[0];
+document.querySelectorAll('[data-top="examen"] .when').forEach(el => { el.textContent = curExam().label; });
+let exX = null, exT = null;
 function examList() {
-  const done = EXAM.topics.filter(t => TK[t.id]).length;
-  $('ex-count').textContent = `${done}/${EXAM.topics.length} temas listos`;
-  $('ex-bar').style.transform = `scaleX(${done / EXAM.topics.length})`;
-  $('ex-topics').innerHTML = EXAM.topics.map(t => `<li><a href="#/examen/${t.id}"${t === exT ? ' aria-current="step"' : ''}${TK[t.id] ? ' class="done"' : ''}>
+  const ts = exX.topics, done = ts.filter(t => TK[t.id]).length;
+  $('ex-count').textContent = `${done}/${ts.length} temas listos`;
+  $('ex-bar').style.transform = `scaleX(${done / ts.length})`;
+  $('ex-topics').innerHTML = ts.map(t => `<li><a href="#/examen/${t.id}"${t === exT ? ' aria-current="step"' : ''}${TK[t.id] ? ' class="done"' : ''}>
     <span class="no" aria-hidden="true">${TK[t.id] ? CHECK : t.n}</span><span class="tl">${esc(t.title)}</span><span class="ts">${esc(t.short)}</span>${TK[t.id] ? '<span class="vh">(listo)</span>' : ''}</a></li>`).join('');
 }
-const field = ([k, label, hint, kind, opts]) => `<label class="fld">${esc(label)}${hint && hint !== EXAM.defaults[k] ? ` <span class="opt">${esc(hint)}</span>` : ''}${kind === 'select'
-  ? `<select class="fv" name="${k}" data-s="exam.${k}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>`
-  : `<input class="fv" name="${k}" autocomplete="off" data-s="exam.${k}"${kind === 'num' ? ' type="number" step="any" inputmode="decimal"' : ' spellcheck="false"'}>`}</label>`;
+const field = X => ([k, label, hint, kind, opts]) => `<label class="fld${kind === 'text' ? ' wide' : ''}">${esc(label)}${hint && hint !== X.defaults[k] ? ` <span class="opt">${esc(hint)}</span>` : ''}${kind === 'select'
+  ? `<select class="fv" name="${k}" data-s="${X.key}.${k}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>`
+  : `<input class="fv" name="${k}" autocomplete="off" data-s="${X.key}.${k}"${kind === 'num' ? ' type="number" step="any" inputmode="decimal"' : ' spellcheck="false"'}>`}</label>`;
 function buildExam(id) {
-  const prev = exT;
-  exT = TOP[id] || TOP[store.get('ditk-exam-last')] || EXAM.topics[0];
+  const prev = exT, last = TOP[store.get('ditk-exam-last')], cur = curExam();
+  [exX, exT] = TOP[id] || (last && last[0] === cur ? last : [cur, cur.topics[0]]);
   // switching topic keeps the view, so the CSS view entrance doesn't run: same fade + rise on the topic itself
   if (prev && prev !== exT && !matchMedia('(prefers-reduced-motion: reduce)').matches)
     $('ex-topic').animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'ease-out' });
   store.set('ditk-exam-last', exT.id);
-  const next = EXAM.topics[exT.n] || null;
+  $('h-examen').textContent = exX.title;
+  const others = EXAMS.filter(X => X !== exX);
+  $('ex-intro').innerHTML = `${esc(exX.intro)}${exX.practice ? ` <a href="${exX.practice}" target="_blank" rel="noopener">Práctica con 10 ejercicios y simulacro</a>.` : ''}${others.length ? `<br><span class="small">Otros controles: ${others.map(X => `<a href="#/examen/${X.topics[0].id}">${esc(X.title)}</a>`).join(' · ')}</span>` : ''}`;
+  const next = exX.topics[exT.n] || null;
   $('ex-topic').innerHTML = `<header class="topic-h"><h2><span class="no" aria-hidden="true">${exT.n}</span>${esc(exT.title)}</h2></header>
     <section class="pide" aria-labelledby="ex-h1"><h3 id="ex-h1">Qué te pedirá</h3><p>${esc(exT.pide)}</p><p class="small">Lo que entregas: ${esc(exT.entregas)}</p>
-      ${exT.fields.length ? `<div class="form">${exT.fields.map(field).join('')}</div>` : ''}<p class="linked" id="ex-linked"></p></section>
+      ${exT.fields.length ? `<div class="form">${exT.fields.map(field(exX)).join('')}</div>` : ''}<p class="linked" id="ex-linked"></p></section>
     <div class="alerts" id="ex-alerts" aria-live="polite"></div>
-    <div class="secs" id="ex-out">${sec('ex-mano', 'Hazlo a mano', true)}${sec('ex-ans', 'Compruébalo', true)}${sec('ex-sk', 'Croquis')}${sec('ex-plano', 'Lo que escribes en el plano')}</div>
+    <div class="secs" id="ex-out">${sec('ex-mano', 'Hazlo a mano', true)}${sec('ex-ans', 'Compruébalo', true)}${sec('ex-teo', 'Lo que tienes que saber', true)}${sec('ex-sk', exX.legend === false ? 'Esquemas y figuras' : 'Croquis', exX.legend === false)}${sec('ex-plano', exX.planoTitle || 'Lo que escribes en el plano')}</div>
     <footer class="topic-f"><label class="donebox"><input type="checkbox" id="ex-done"${TK[exT.id] ? ' checked' : ''}> Ya sé hacerlo</label>
-      ${next ? `<a class="btn" href="#/examen/${next.id}">Siguiente: ${esc(next.short)} →</a>` : '<a class="btn" href="#/examen/rodamiento">Volver al primero</a>'}</footer>`;
+      <a class="btn" href="#/examen/${(next || exX.topics[0]).id}">${next ? `Siguiente: ${esc(next.short)} →` : 'Volver al primero'}</a></footer>`;
   bind($('ex-topic'));
   $('ex-done').addEventListener('change', e => { TK[exT.id] = e.target.checked; store.set('ditk-exam-ticks', JSON.stringify(TK)); examList(); });
   examList();
 }
 function renderExam() {
-  const r = EXAM.solveAll(S.exam)[exT.id];
+  const r = exX.solveAll(S[exX.key])[exT.id], show = (id, on) => { $(id).hidden = !on; };
   $('ex-linked').textContent = r.linked || '';
   $('ex-out').hidden = !!r.error;
   $('ex-alerts').innerHTML = r.error ? alertBox(['warn', r.error]) : (r.alerts || []).map(alertBox).join('');
   if (r.error) return;
-  $('ex-mano-b').innerHTML = stepsHtml(r.steps);
-  $('ex-ans-b').innerHTML = `<dl class="facts">${factsHtml(r.answer)}</dl>`;
-  $('ex-sk-b').innerHTML = sketchesHtml(r.sketches);
-  $('ex-plano-b').innerHTML = planoHtml(r.plano);
+  show('ex-mano', r.steps.length); $('ex-mano-b').innerHTML = stepsHtml(r.steps);
+  show('ex-ans', r.answer.length); $('ex-ans-b').innerHTML = `<dl class="facts">${factsHtml(r.answer)}</dl>${r.more || ''}`;
+  show('ex-teo', !!r.teoria); $('ex-teo-b').innerHTML = `<div class="teoria">${r.teoria || ''}</div>`;
+  show('ex-sk', r.sketches.length); $('ex-sk-b').innerHTML = sketchesHtml(r.sketches, exX.legend !== false);
+  show('ex-plano', r.plano.length); $('ex-plano-b').innerHTML = planoHtml(r.plano);
 }
 
 // ---- guided exercise: shaft + pulley, fixed fits h9 / D10 and keyway H9 / D10 as in the course example
@@ -416,7 +424,7 @@ const ROUTES = { calculadoras: ['v-calcs', 'calculadoras', 'Calculadoras'], cons
   tabla: ['v-tabla', 'consulta', 'Tabla Ø 7–200'], entrega: ['v-entrega', 'consulta', 'Antes de entregar'],
   reductora: ['v-reductora', 'consulta', 'Tarea 38/39 · Reductora'] };
 for (const [id, t] of EJ) ROUTES['ejercicio/' + id] = ['v-' + id, 'consulta', t];
-const home = () => new Date().toLocaleDateString('sv') <= EXAM.date ? 'examen' : 'calculadoras';
+const home = () => EXAMS.some(X => X.date >= today()) ? 'examen' : 'calculadoras';
 let cur = '';
 function render() {
   if (BY[cur]) renderCalc(BY[cur]);
@@ -430,7 +438,7 @@ function route() {
   if (/^examen(\/|$)/.test(h)) [h, topic] = h.split('/');
   if (!BY[h] && !ROUTES[h] && h !== 'examen') h = home();
   cur = h;
-  const c = BY[h], [view, top, title] = c ? ['v-calc', 'calculadoras', c.title] : h === 'examen' ? ['v-examen', 'examen', 'Examen 23/11'] : ROUTES[h];
+  const c = BY[h], [view, top, title] = c ? ['v-calc', 'calculadoras', c.title] : h === 'examen' ? ['v-examen', 'examen', 'Examen ' + curExam().label] : ROUTES[h];
   if (c) buildCalc(c);
   if (h === 'examen') buildExam(topic);
   document.querySelectorAll('main .in > .view').forEach(v => { v.hidden = v.id !== view; });

@@ -50,7 +50,7 @@ const fs = require('fs');
 global.DI = E;
 const files = [...fs.readFileSync(__dirname + '/index.html', 'utf8').matchAll(/<script src="(calc\/[^"]+)"/g)].map(m => m[1]);
 files.forEach(p => require('./' + p));
-assert(CALCS.length === files.length - 1, 'every calc file pushes one calculator');
+assert(CALCS.length === files.filter(p => !/\/_/.test(p)).length, 'every calc file but the _data ones pushes one calculator');
 for (const c of CALCS) {
   for (const k of ['id', 'group', 'title', 'norma', 'blurb', 'intro', 'casos']) assert(c[k], `${c.id}: missing ${k}`);
   assert(fs.existsSync(`${__dirname}/test/${c.casos}`), `${c.id}: test/${c.casos} not found`);
@@ -100,7 +100,8 @@ assert.deepEqual(ER.parse('6211'), { serie: '62', d: 55 }); assert.deepEqual(ER.
 assert.deepEqual(ER.parse('7210B'), { serie: '72B', d: 50 }); assert.deepEqual(ER.parse(' 6010 '), { serie: '60', d: 50 });
 assert.throws(() => ER.parse('6299')); assert.throws(() => ER.parse('abc'));
 // the exam tab: 5 linked topics with Monday's defaults; a bad input only breaks the topics that use it
-require('./exam.js');
+require('./exam.js'); require('./exam4.js');
+const EXAM = EXAMS.find(x => x.key === 'exam');
 const X = EXAM.solveAll({ ...EXAM.defaults });
 assert.deepEqual(EXAM.topics.map(t => t.id), ['rodamiento', 'anillos', 'engranaje', 'polea', 'tuerca']);
 for (const t of EXAM.topics) { const r = X[t.id]; assert(!r.error, t.id + ': ' + r.error);
@@ -113,4 +114,34 @@ assert(/correa A/.test(txt('polea')) && /12 × 8/.test(txt('polea')), 'exam: bel
 assert(/M36/.test(txt('tuerca')), 'exam: M36 under Ø40');
 const bad = EXAM.solveAll({ ...EXAM.defaults, rod: '6299', z: '3' });
 assert(bad.rodamiento.error && bad.anillos.error && bad.engranaje.error && !bad.tuerca.error, 'bad input stays in its topics');
+// Control 4: the S45t pipe table against steel density (catches typos), the known answers, and every topic of the exam tab
+const near = (a, b, tol, what) => assert(Math.abs(a - b) <= tol, `${what}: got ${a}, expected ${b}`);
+for (const q of TUBOS.PIPES) for (const [k, c] of Object.entries(q.s)) {
+  const kg = TUBOS.RHO * Math.PI / 4 * (q.D ** 2 - c.di ** 2) * 1e-6;
+  assert(Math.abs(kg - c.kg) / c.kg < 0.02, `pipe ${q.nom}" ${k}: table ${c.kg} kg/m, density gives ${kg.toFixed(2)}`); n++;
+}
+const K4 = require('./test/control4.json'), CC = id => CALCS.find(c => c.id === id);
+for (const t of K4.cilindro) { const r = CC('cilindro').calc(t.d, t.in); near(r.P, t.P, 0.005, 'cil P'); assert.equal(r.ok, t.ok);
+  if (t.bar) near(r.bar, t.bar, 0.05, 'cil bar'); if (t.atm) near(r.atm, t.atm, 0.05, 'cil atm'); if (t.Dmin) near(r.Dmin, t.Dmin, 0.005, 'cil Dmin'); if (t.Dn) assert.equal(r.Dn, t.Dn); n++; }
+for (const t of K4.tubo) { const r = CC('tubo').calc(t.d, t.in); if (t.Demin) near(r.Demin, t.Demin, 0.005, 'tubo Demin'); if (t.Pmax) near(r.Pmax, t.Pmax, 1e-9, 'tubo Pmax');
+  if (t.best) assert.equal(`${r.best.q.nom} ${r.best.k}`, t.best); if (t.s) near(r.best.s, t.s, 0.05, 'tubo σ'); n++; }
+for (const t of K4.sch) { const r = CC('sch').calc(t.d, { sch: t.sch, L: t.L, rho: '1000' }); near(r.c.di, t.di, 1e-9, 'sch di'); near(r.tot, t.tot, 1e-9, 'sch total'); n++; }
+for (const t of K4.valvula) { const r = CC('valvula').calc(t.d, t.in); for (const k of ['P', 'dl', 'k', 'X', 'turns']) if (k in t) near(r[k], t[k], 0.005, 'valve ' + k); n++; }
+for (const t of K4.isometria) { const r = CC('isometria').calc(t.d, { sch: t.sch, ruta: t.ruta, rho: '1000' }); assert.equal(r.L, t.L); assert.equal(r.elbows, t.elbows);
+  if (t.kg) near(r.kg, t.kg, 0.05, 'iso kg'); if (t.fl) near(r.fl, t.fl, 0.05, 'iso water'); n++; }
+assert.throws(() => CC('isometria').parse('+X 100, -X 50'), /atrás/); assert.throws(() => CC('isometria').parse('hola'));
+assert.throws(() => CC('sch').calc(21.3, { sch: '10' }), /no tiene/);
+// exam tab: Control 4 is the upcoming one, every topic solves with its defaults, the pressure links topic 1 → 2
+const E4 = EXAMS[0], X4 = E4.solveAll({ ...E4.defaults });
+assert.equal(E4.key, 'c4');
+for (const t of E4.topics) { const r = X4[t.id]; assert(!r.error, 'c4 ' + t.id + ': ' + r.error);
+  assert(r.answer.length && (r.steps.length || r.teoria) && Array.isArray(r.sketches) && Array.isArray(r.plano), 'c4 ' + t.id + ' incomplete');
+  assert(!/NaN|undefined/.test(JSON.stringify(r)), 'c4 ' + t.id + ' NaN'); n++; }
+assert(X4.espesor.answer.some(a => a[1] === '1" SCH 40') && /19.36 MPa/.test(X4.espesor.linked), 'c4: topic 2 uses topic 1 pressure');
+for (const v of Object.keys(E4.VALVES)) for (const a of ['pulsador', 'palanca', 'pedal', 'rodillo', 'solenoide', 'neumatico']) for (const b of [false, true]) {
+  const s = E4.valveSvg(v, a, b); assert(/^<svg[\s\S]*<\/svg>$/.test(s) && !/NaN|undefined/.test(s), `valve ${v} ${a}`); }
+for (const v of Object.keys(E4.VALVES)) { const r = E4.solveAll({ ...E4.defaults, valv: v, sale: '12' }).valvulas; assert(!r.error, v); }
+assert(/cierre \(NA\).*orden 1/.test(E4.borne('13-14')[1]) && /relé térmico/.test(E4.borne('95-96')[1]) && /apertura \(NC\)/.test(E4.borne('21-22')[1]));
+assert(/contactor de potencia/.test(E4.borne('KM1')[1]) && /bobina/.test(E4.borne('A1')[1]) && /fase 1/.test(E4.borne('U1')[1]) && /no lo reconozco/.test(E4.borne('ZZ')[1]));
+const fsx = require('fs'); for (const m of JSON.stringify(X4).matchAll(/img\/(c4-[\w-]+\.png)/g)) assert(fsx.existsSync(`${__dirname}/img/${m[1]}`), m[1] + ' missing');
 console.log(`OK: ${n} golden cases + known answers · ${CALCS.length} calculators (${CALCS.map(c => c.id).join(', ')})`);

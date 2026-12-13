@@ -285,6 +285,13 @@ select.fv { font: 500 .95rem var(--body); cursor: pointer }
 .pide > p:first-of-type { font-size: 1.05rem }
 .pide .form .fld:has(select) { grid-column: auto }
 .pide .form { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line-2) }
+.fld.wide { grid-column: 1 / -1 }
+/* Control 4 theory: headings, lists and tables inside an exam section */
+.teoria { display: grid; gap: 10px; max-width: 900px }
+.teoria .th { font-size: 1rem; margin: 8px 0 0 }
+.tlist { margin: 0; padding-left: 20px; display: grid; gap: 4px }
+.teoria .plano td:last-child, .teoria .plano thead th:last-child { text-align: left }
+.sk .pic { border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
 .linked { font: 500 .9rem var(--mono); color: var(--you) }
 .linked:empty { display: none }
 .topic-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px }

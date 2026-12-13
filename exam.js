@@ -86,5 +86,8 @@
     for (const t of topics) { try { out[t.id] = t.solve(ex); } catch (e) { out[t.id] = { error: e.message }; } }
     return out;
   }
-  G.EXAM = { date: '2026-11-23', defaults, topics, solveAll };
+  G.EXAMS = G.EXAMS || [];
+  G.EXAMS.push({ key: 'exam', date: '2026-11-23', label: '23/11', title: 'Control del lunes 23/11',
+    intro: 'Se resuelve a mano, sin SolidWorks. Son los cinco cambios que anunció el profesor sobre la solución con rodamientos, en el orden en que salen en el problema. Los datos están enlazados: si cambias el rodamiento, cambia el circlip; si cambias el agujero de la polea, cambian la chaveta y la tuerca.',
+    defaults, topics, solveAll });
 })(globalThis);
