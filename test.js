@@ -100,7 +100,7 @@ assert.deepEqual(ER.parse('6211'), { serie: '62', d: 55 }); assert.deepEqual(ER.
 assert.deepEqual(ER.parse('7210B'), { serie: '72B', d: 50 }); assert.deepEqual(ER.parse(' 6010 '), { serie: '60', d: 50 });
 assert.throws(() => ER.parse('6299')); assert.throws(() => ER.parse('abc'));
 // the exam tab: 5 linked topics with Monday's defaults; a bad input only breaks the topics that use it
-require('./exam.js'); require('./exam4.js');
+require('./exam.js'); require('./exam4.js'); require('./neumatica.js');
 const EXAM = EXAMS.find(x => x.key === 'exam');
 const X = EXAM.solveAll({ ...EXAM.defaults });
 assert.deepEqual(EXAM.topics.map(t => t.id), ['rodamiento', 'anillos', 'engranaje', 'polea', 'tuerca']);
@@ -143,5 +143,11 @@ for (const v of Object.keys(E4.VALVES)) for (const a of ['pulsador', 'palanca', 
 for (const v of Object.keys(E4.VALVES)) { const r = E4.solveAll({ ...E4.defaults, valv: v, sale: '12' }).valvulas; assert(!r.error, v); }
 assert(/cierre \(NA\).*orden 1/.test(E4.borne('13-14')[1]) && /relé térmico/.test(E4.borne('95-96')[1]) && /apertura \(NC\)/.test(E4.borne('21-22')[1]));
 assert(/contactor de potencia/.test(E4.borne('KM1')[1]) && /bobina/.test(E4.borne('A1')[1]) && /fase 1/.test(E4.borne('U1')[1]) && /no lo reconozco/.test(E4.borne('ZZ')[1]));
+// Guía de neumática: every section builds, every drawing is a whole svg with no NaN, every state button has its panel
+
+for (const x of NEU.SECTIONS) { const h = x.html(); assert(!/NaN|undefined/.test(h), 'neu ' + x.id + ' NaN');
+  assert((h.match(/<svg /g) || []).length === (h.match(/<\/svg>/g) || []).length, 'neu ' + x.id + ' svg');
+  assert((h.match(/data-st="/g) || []).length <= (h.match(/data-stp="/g) || []).length, 'neu ' + x.id + ' states'); n++; }
+for (const [k, f] of Object.entries(NEU.CIRC)) { const [t, sub, body] = f(); assert(t && sub && /data-states/.test(body) && !/NaN|undefined/.test(body), 'circ ' + k); n++; }
 const fsx = require('fs'); for (const m of JSON.stringify(X4).matchAll(/img\/(c4-[\w-]+\.png)/g)) assert(fsx.existsSync(`${__dirname}/img/${m[1]}`), m[1] + ' missing');
 console.log(`OK: ${n} golden cases + known answers · ${CALCS.length} calculators (${CALCS.map(c => c.id).join(', ')})`);

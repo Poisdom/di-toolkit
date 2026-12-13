@@ -38,7 +38,8 @@ Cada página tiene arriba tus datos y la respuesta. Debajo, en secciones que se 
   <img src="docs/movil.png" alt="Tema de la polea en el móvil" width="28%">
 </p>
 
-### Consulta
+### Guías
+- **Neumática** (S43t–S44t): de dónde sale el aire, todos los símbolos ISO 1219, presión y fuerza, cilindros, cómo se lee una válvula, antirretorno y estranguladora, y los circuitos de clase dibujados en cada estado (reposo, pulsado, suelto…) con el aire a presión en azul y el que sale a escape en ocre.
 - **Tabla Ø 7–200**: chaveta, circlip, h9 / D10 y soldadura para cada diámetro.
 - **Antes de entregar**: lista de comprobación del plano y de los archivos.
 - **Tarea 38/39 · Reductora**: la reductora resuelta parte por parte (engranaje, polea, caja G3, retén, tapa, circlips) con lo que va en el plano.
@@ -57,6 +58,7 @@ HTML, CSS y JavaScript sin dependencias ni compilación: abre `index.html` y ya 
 index.html       vistas
 style.css        estilos (tema claro y oscuro)
 app.js           navegación, páginas de calculadora y del examen
+neumatica.js     guía de neumática: símbolos y circuitos dibujados en SVG
 engine.js        cálculo puro: ISO 286, DIN 6885, DIN 471, soldadura
 exam.js          los temas del examen sobre un solo juego de datos
 calc/<id>.js     una calculadora por archivo (calc/_kit.js = utilidades comunes)

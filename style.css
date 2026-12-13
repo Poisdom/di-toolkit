@@ -1,4 +1,4 @@
-/* DI Toolkit. Shell: top bar with three sections (Examen · Calculadoras · Consulta) + one view at a time (hash routed).
+/* DI Toolkit. Shell: top bar with three sections (Examen · Guías · Calculadoras; a bottom tab bar on phones) + one view at a time (hash routed).
    Calculator pages: your data | the answer, then folding sections. Exam: topic list (chips on phones) | one topic.
    Identity: drafting sheet. Blue = what you model, ochre = tolerances, grey #808080 = given (STEP) geometry.
    Type: Barlow for the interface, Barlow Condensed only for page titles, IBM Plex Mono only for numbers and SolidWorks names. */
@@ -57,7 +57,7 @@ svg { overflow: visible }
 .skip { position: absolute; left: 8px; top: -60px; z-index: 30; background: var(--sheet); padding: 8px 12px; border-radius: 6px; border: 1px solid var(--ink) }
 .skip:focus { top: 8px }
 .top { position: sticky; top: 0; z-index: 20; height: var(--top-h); display: flex; align-items: center; gap: 12px; padding: 0 max(16px, env(safe-area-inset-left, 0px)); background: var(--sheet); border-bottom: 1px solid var(--line) }
-.brand { display: flex; align-items: baseline; gap: 10px; color: inherit; text-decoration: none; min-width: 0 }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; text-decoration: none; min-width: 0 }
 .mark { align-self: center; font: 700 .95rem var(--display); border: 2px solid var(--ink); padding: 1px 6px; letter-spacing: .06em }
 .brand .name { font: 700 1.3rem var(--display); white-space: nowrap }
 .tabsnav { display: flex; align-self: stretch; margin-left: 8px }
@@ -68,6 +68,7 @@ svg { overflow: visible }
 .tabsnav a:focus-visible, .sec > summary:focus-visible { outline-offset: -4px }
 a, button, summary, label, input, select { touch-action: manipulation }
 .tabsnav .when { font: 500 .8rem var(--mono); color: var(--cl); background: var(--cl-bg); padding: 0 5px; border-radius: 4px }
+.tabsnav .ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none }
 
 main { min-width: 0; padding: 28px max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)) }
 main:focus { outline: none }
@@ -97,7 +98,7 @@ main:focus { outline: none }
 .fv:focus { outline: none; border-color: var(--you); box-shadow: 0 0 0 3px var(--you-bg) }
 .fv::placeholder { color: var(--muted); opacity: .7 }
 .fv:invalid { border-color: var(--bad) }
-select.fv { font: 500 .95rem var(--body); cursor: pointer }
+select.fv { font: 500 1rem var(--body); cursor: pointer }  /* 16 px: iOS zooms into smaller fields */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 .chip { font: 500 .85rem var(--mono); padding: 6px 11px; min-height: 40px }
 .chip[aria-pressed="true"] { background: var(--you-bg); border-color: var(--you); color: var(--you) }
@@ -414,8 +415,57 @@ svg .hub { fill: var(--you-bg); stroke: var(--ink); stroke-width: 1.6; fill-rule
 svg .bead { fill: var(--you-bg); stroke: var(--you); stroke-width: 1.4 }
 svg text.lbl { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px }
 svg .dv { font: 600 10.5px var(--mono); fill: var(--cl) }
+/* pneumatics (neumatica.js): pipes, pilot lines, air under pressure (blue), air going to escape (ochre) */
+svg .ln { stroke: var(--ink); stroke-width: 1.6; fill: none }
+svg .pl { stroke: var(--ink); stroke-width: 1.3; stroke-dasharray: 6 4; fill: none }
+svg .ln.air, svg .pl.air, svg .edge.air { stroke: var(--you); stroke-width: 2.6 }
+svg .ln.out, svg .edge.out { stroke: var(--cl); stroke-width: 2.6 }
+svg .sym { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6 }
+svg .sym.air, svg .sym.hot { stroke: var(--you); stroke-width: 2.2 }
+svg .sym.out { stroke: var(--cl); stroke-width: 2.2 }
+svg .dot, svg .fill { fill: var(--ink) }
+svg .vbox { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.6 }
+svg .vbox.on { fill: var(--you-bg) }
+svg .flow { stroke: var(--ink); stroke-width: 1.3; fill: none }
+svg .flow.air { stroke: var(--you); stroke-width: 2 }
+svg .flow.out { stroke: var(--cl); stroke-width: 2 }
+svg .ark { fill: var(--ink) } svg .aro { fill: var(--cl) }
+svg .edge.hot { stroke: var(--you); stroke-width: 2.2 }
+svg .edge.thin { stroke-width: 1.1 }
+svg .adj { stroke: var(--ink); stroke-width: 1.2 }
+svg .pist { fill: var(--ink) }
+svg .airfill { fill: var(--you); opacity: .18 }
+svg .dim.o { stroke: var(--cl) }
+svg text.pn { font: 600 11px var(--mono); fill: var(--muted) }
+svg text.pn2 { font: 600 13px var(--mono); fill: var(--ink) }
+svg text.big { font: 700 18px var(--body) }
+svg text.gx { font: 500 14px var(--body); fill: var(--muted) } svg text.vx { font: 600 14px var(--body); fill: var(--you) }
+svg text.cx { font: 600 14px var(--body); fill: var(--cl) } svg text.bx { font: 700 14px var(--body); fill: var(--bad) }
+.sk svg text.gx, .sk svg text.vx, .sk svg text.cx, .sk svg text.bx { font-size: 15px }
+.sk svg text.pn { font-size: 12px } .sk svg text.pn2 { font-size: 14px }
 /* labels stay readable where they cross the zero line */
 svg.halo text { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px }
+
+/* ---- guide (neumatica.js): table of contents, symbol cards, drawings with states ---- */
+.sec > summary .sno { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; border: 1px solid var(--line); font: 600 .78rem var(--mono); color: var(--muted); vertical-align: 1px }
+.symgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px }
+.sym { margin: 0; display: grid; gap: 6px; align-content: start; padding: 10px; background: var(--sheet); border: 1px solid var(--line-2); border-radius: 8px; min-width: 0 }
+.sym.w2 { grid-column: span 2 }
+@media (max-width: 340px) { .sym.w2 { grid-column: auto } }
+.sym svg { display: block; width: 100%; height: auto; max-height: 96px }
+.sym figcaption { display: grid; gap: 2px; font-size: .9rem; line-height: 1.3 }
+.sym figcaption span { font-size: .8rem; color: var(--muted) }
+.states { display: grid; gap: 10px; min-width: 0 }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; background: var(--soft); border: 1px solid var(--line-2); border-radius: 8px; justify-self: start; max-width: 100% }
+.seg button { border: 0; background: none; min-height: 40px; padding: 6px 12px; color: var(--muted); font-weight: 600 }
+.seg button[aria-pressed="true"] { background: var(--sheet); color: var(--you); box-shadow: var(--shadow) }
+.stp { display: grid; gap: 8px; min-width: 0 }
+.stt { font-size: .92rem }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 10px) }
+#neu-secs .sec-b > p, #neu-secs .tlist { max-width: 78ch }
+#neu-secs .plano td:last-child, #neu-secs .plano thead th:last-child { text-align: left }
+.vgal { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px }
+.vgal .sk svg { max-width: 300px }
 
 /* ---- entering a view: short fade + rise; leaving is instant */
 @keyframes enter { from { opacity: 0; transform: translateY(4px) } }
@@ -426,11 +476,18 @@ main .view:not([hidden]) { animation: enter .22s ease-out }
   main { padding-top: 20px }
   h1 { font-size: 1.75rem }
 }
+@media (min-width: 641px) { .tabsnav .ico { display: none } }
+/* phones: the sections move to a tab bar at the bottom, where the thumb reaches */
 @media (max-width: 640px) {
-  .top { gap: 4px }
-  .brand .name, .tabsnav .when { display: none }
-  .tabsnav { margin-left: 2px; flex: 1; justify-content: space-between }
-  .tabsnav a { padding: 0 8px; font-size: .95rem }
+  .top { gap: 4px; height: 48px }
+  :root { --top-h: 48px }
+  .tabsnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0; height: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--sheet); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(23, 32, 38, .06) }
+  .tabsnav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 0 4px; font-size: .78rem }
+  .tabsnav a[aria-current="page"]::after { top: 0; bottom: auto; left: 28%; right: 28%; border-radius: 0 0 3px 3px }
+  .tabsnav .when { position: absolute; top: 5px; left: calc(50% + 12px); font-size: .66rem; padding: 0 3px }
+  main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+  .progbar { top: var(--top-h) }
   .result { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .result > div { padding: 10px 12px }
   .result .vl { font-size: 1.05rem }
@@ -441,11 +498,14 @@ main .view:not([hidden]) { animation: enter .22s ease-out }
   .stepnav .path { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
   .stepnav .path a { padding: 8px 10px; font-size: .92rem; line-height: 1.2 }
 }
+@media (pointer: coarse) { button, .btn, .fv, .chip, .seg button { min-height: 44px } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important } }
 
 /* ---- print: no chrome, every tab open ---- */
 @media print {
-  .top, .topics, .topic-f, .stepnav, .tablist, .progbar button, .skip { display: none !important }
+  .top, .topics, .topic-f, .stepnav, .tablist, .progbar button, .skip, .seg { display: none !important }
+  .stp[hidden] { display: grid !important }
+  .sec:not([open]) > .sec-b { display: grid !important }
   main { padding: 0 }
   .tabpanel[hidden] { display: grid !important }
   .data { position: static; max-height: none; box-shadow: none }

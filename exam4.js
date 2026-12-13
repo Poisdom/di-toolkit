@@ -123,19 +123,19 @@
 
   // ---------- the circuits of S44 (and the 5/3 design of S43)
   const CIRC = {
-    'or-and': { t: 'OR frente a AND (S44 p. 4)', img: 'or-and',
+    'or-and': { t: 'OR frente a AND (S44 p. 4)', img: 'or-and', draw: ['or', 'and'],
       comp: ['Fuente de presión (círculo con punto) y escapes (triángulos)', 'Dos válvulas 3/2 NC con pulsador y retorno por muelle (en reposo 2→3 a escape, 1 bloqueada)', 'Izquierda: válvula selectora (OR), entradas 12 y 14, salida 2 · derecha: válvula de simultaneidad (AND)', 'Cilindro de simple efecto con retorno por muelle'],
       exp: ['<b>Izquierda (OR):</b> la bola tapa la entrada sin presión y deja pasar la otra hacia 2. El cilindro sale pulsando <b>uno u otro</b> pulsador (mando desde dos puntos).', '<b>Derecha (AND):</b> sólo hay salida si llega presión por 12 <b>y</b> por 14. El cilindro sale sólo con los <b>dos pulsadores a la vez</b> (mando a dos manos, de seguridad: el operario no puede tener la mano dentro).', 'Al soltar, las 3/2 ponen la línea a escape y el muelle devuelve el vástago.'] },
-    'estr-se': { t: 'Regulación de velocidad, simple efecto (S44 p. 5)', img: 'estr-se',
+    'estr-se': { t: 'Regulación de velocidad, simple efecto (S44 p. 5)', img: 'estr-se', draw: ['seEntrada', 'seEscape'],
       comp: ['3/2 NC con pulsador y muelle', 'Estranguladora unidireccional: estrangulador regulable (flecha) en paralelo con un antirretorno (bola + asiento en V)', 'Cilindro de simple efecto con retorno por muelle'],
       exp: ['<b>Cómo leer el antirretorno:</b> pasa libre cuando el aire llega por el lado del vértice de la V y despega la bola; al revés la bola se aprieta contra el asiento y cierra. Por donde no pasa el antirretorno, el aire tiene que ir por el estrangulador (lento).', '<b>Izquierda:</b> la V está arriba (hacia el cilindro): el aire que entra al cilindro no puede pasar por el antirretorno → va por el estrangulador → <b>sale despacio</b>; el aire que vuelve pasa libre → <b>retorno rápido</b>. Regulación en la entrada (alimentación).', '<b>Derecha:</b> la V está abajo (hacia la válvula): la entrada pasa libre → <b>salida rápida</b>; el aire que vuelve tiene que estrangularse → <b>retorno lento</b>. Regulación en el escape.'] },
-    'estr-de': { t: 'Regulación de velocidad, doble efecto (S44 p. 6)', img: 'estr-de',
+    'estr-de': { t: 'Regulación de velocidad, doble efecto (S44 p. 6)', img: 'estr-de', draw: ['deEntrada', 'deEscape'],
       comp: ['5/2 con pulsador y retorno por muelle (1 presión, 2 y 4 a las cámaras, 3 y 5 escapes)', 'Dos estranguladoras unidireccionales, una por cámara', 'Cilindro de doble efecto'],
       exp: ['<b>Izquierda:</b> los antirretornos dejan pasar libre hacia la válvula: el aire que <b>entra</b> en cada cámara se estrangula → regulación en la <b>entrada</b> en los dos sentidos.', '<b>Derecha:</b> los antirretornos dejan pasar libre hacia el cilindro: se estrangula el aire que <b>sale</b> de cada cámara → regulación en el <b>escape</b> en los dos sentidos.', 'En doble efecto se prefiere la de la derecha (escape): el émbolo queda entre aire a presión y aire que sale frenado, y el movimiento es más estable y uniforme aunque cambie la carga.'] },
-    'ciclo-ls': { t: 'Ciclo con final de carrera (S44 p. 7)', img: 'ciclo-ls',
+    'ciclo-ls': { t: 'Ciclo con final de carrera (S44 p. 7)', img: 'ciclo-ls', draw: ['ciclo'],
       comp: ['5/2 biestable pilotada neumáticamente por los dos lados (flechas de pilotaje 14 y 12): tiene memoria', 'Izquierda: 3/2 NC con pulsador (señal de marcha) · derecha: 3/2 NC con rodillo, el final de carrera LS que pisa el vástago', 'Dos estranguladoras unidireccionales con regulación en el escape', 'Cilindro de doble efecto'],
       exp: ['Pulsas: la 3/2 del pulsador pilota la 5/2, que manda aire a la cámara trasera → el vástago <b>sale</b> (a la velocidad que fija la estranguladora del lado del vástago).', 'Al final de la carrera el vástago pisa el rodillo LS: su 3/2 pilota el otro lado de la 5/2, que cambia → el vástago <b>vuelve solo</b>. Es un ciclo semiautomático: una pulsación = ida y vuelta.', 'Como la 5/2 es biestable, se queda en la última posición aunque sueltes el pulsador. Si mantienes pulsado cuando el vástago llega a LS, hay señal por los dos lados y la válvula no cambia: hay que soltar antes.'] },
-    'dosificador': { t: 'Diseña: 5/3 para un dosificador de reactivo tóxico (S43)', img: null,
+    'dosificador': { t: 'Diseña: 5/3 para un dosificador de reactivo tóxico (S43)', img: null, draw: ['dosif'],
       comp: ['Unidad de mantenimiento (filtro + regulador con manómetro + lubricador) → vía 1', '5/3 de centro cerrado, electroválvula (Y1 lado 14, Y2 lado 12), centrada por muelles', 'Dos estranguladoras unidireccionales con regulación en el escape', 'Cilindro de doble efecto que empuja el émbolo del dosificador'],
       exp: ['<b>A distancia:</b> mando por solenoides, con los pulsadores eléctricos lejos del reactivo.', '<b>Centro cerrado:</b> en reposo las cinco vías están bloqueadas: el cilindro se para donde esté (dosis parcial) y, si se va la corriente, los muelles centran la válvula y el émbolo queda bloqueado. Un centro a escape lo dejaría suelto y uno a presión lo seguiría empujando.', '<b>Conexión:</b> con 14 se conecta 1→4 y 2→3: para que salga, 4 a la cámara trasera y 2 a la del vástago.'] },
   };
@@ -213,13 +213,15 @@
       solve(ex) {
         const c = CIRC[ex.circ]; if (!c) throw new Error('Elige un esquema.');
         return { answer: [['Esquema', c.t, '']], steps: [],
-          sketches: c.img ? [fig(c.img, c.t, 'Diapositiva del profesor.')] : [['5/3 centro cerrado con solenoides', 'La distribuidora del dosificador.', valveSvg('5/3 CC', 'solenoide', false)]], plano: [],
+          // redrawn with states (neumatica.js), then the professor's slide
+          sketches: [...c.draw.map(k => G.NEU.CIRC[k]()), ...(c.img ? [fig(c.img, 'La diapositiva: ' + c.t, 'Así lo dibuja el profesor.')] : [])], plano: [],
           teoria: `${h('Componentes')}${ul(c.comp)}${h('Funcionamiento y diferencia')}${ul(c.exp)}${h('Cómo leer un esquema')}${ul(['Se dibuja en reposo y de abajo arriba: fuente → mando → distribuidora → reguladoras → cilindro.', 'Fuente de presión = círculo con punto; escape = triángulo; unión de líneas = punto gordo.', 'Antirretorno: libre cuando el aire viene por el vértice de la V; estranguladora unidireccional = estrangulador ∥ antirretorno.', 'OR (selectora): una entrada u otra. AND (simultaneidad): las dos a la vez. Escape rápido: vacía la cámara junto al cilindro → retorno más rápido.'])}` };
       } },
     { id: 'componentes', title: 'Componentes, unidades y neumática frente a hidráulica', short: 'Teoría neumática',
       pide: 'Preguntas de teoría o de test: qué es cada componente, unidades de presión, ventajas e inconvenientes de neumática e hidráulica.',
       entregas: 'Respuestas cortas.', fields: [],
-      solve: () => ({ answer: [['Unidades', '1 bar = 10⁵ Pa = 0.1 MPa · 1 MPa = 1 N/mm² = 10 bar · 1 atm = 1.01325 bar', ''], ['Neumática', 'aire, circuito abierto, fuerzas moderadas, ruidosa', ''], ['Hidráulica', 'aceite, circuito cerrado, grandes fuerzas, movimientos precisos', '']], steps: [], sketches: [], plano: [],
+      solve: () => ({ answer: [['Unidades', '1 bar = 10⁵ Pa = 0.1 MPa · 1 MPa = 1 N/mm² = 10 bar · 1 atm = 1.01325 bar', ''], ['Neumática', 'aire, circuito abierto, fuerzas moderadas, ruidosa', ''], ['Hidráulica', 'aceite, circuito cerrado, grandes fuerzas, movimientos precisos', '']], steps: [], plano: [],
+        sketches: [['Los símbolos', 'ISO 1219-1, como en S43t. Todo explicado con dibujos en la guía de Neumática (Guías).', G.NEU.symGrid(G.NEU.CARDS)]],
         teoria: `${h('Componentes (S43t)')}${table(['Componente', 'Para qué sirve'], [['Compresor (de émbolo)', 'comprime el aire de la atmósfera'], ['Refrigerador', 'enfría el aire comprimido y condensa el agua'], ['Depósito', 'acumula aire y estabiliza la presión'],
           ['Unidad de mantenimiento', 'filtro + regulador con manómetro + lubricador, antes de cada máquina'], ['Filtro', 'quita agua y partículas'], ['Lubricador', 'añade aceite pulverizado para los componentes'], ['Regulador', 'fija la presión de trabajo'], ['Manómetro', 'mide la presión'],
           ['Válvula de seguridad / reguladora', 'abre con muelle si la presión pasa del tarado (como la olla a presión)'], ['Cilindro de simple efecto', 'empuja con aire en un sentido; vuelve por muelle'], ['Cilindro de doble efecto', 'aire por los dos lados; fuerza en los dos sentidos'],
@@ -295,7 +297,8 @@
   }
   G.EXAMS = G.EXAMS || [];
   G.EXAMS.unshift({ key: 'c4', date: '2026-12-14', label: '14/12', title: 'Control 4 · lunes 14/12',
-    intro: 'Electricidad, neumática y tuberías (S41–S47). Las diapositivas del control (S48t) están vacías, así que los temas son los objetivos de cada sesión, que el profesor escribe como preguntas de examen, y todos los ejercicios de las diapositivas. En papel y con calculadora, salvo que caiga en SolidWorks (Routing, ver Tuberías). Los temas 1 y 2 están enlazados: si dejas la presión del tubo vacía, usa la del cilindro.',
+    intro: 'Electricidad, neumática y tuberías (S41–S47), en papel y con calculadora. Los temas 1 y 2 van enlazados: si dejas vacía la presión del tubo, usa la del cilindro.',
+    guide: ['#/neumatica', 'Guía de neumática con dibujos'],
     practice: 'https://claude.ai/artifact/NCHDjZS2jArgTVknhM9g82',
-    legend: false, planoTitle: 'Lo que escribes en el examen', defaults, topics, solveAll, valveSvg, borne, VALVES });
+    legend: false, planoTitle: 'Lo que escribes en el examen', defaults, topics, solveAll, valveSvg, borne, VALVES, PORTS });
 })(globalThis);

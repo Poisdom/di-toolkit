@@ -1,4 +1,4 @@
-// DI Toolkit shell: state, router, the three top sections (Examen · Calculadoras · Consulta), the calculator page
+// DI Toolkit shell: state, router, the three top sections (Examen · Guías · Calculadoras), the calculator page
 // (data + answer, then folding sections), the exam topics (exam.js), the guided exercise of Control 2.
 // To add a calculator: write calc/<id>.js (copy calc/anillo.js: CALCS.push({ id, group, title, norma, casos, form, run, mano, ... }))
 // and add its <script> line in index.html. List, page, route and saved inputs come from that. node test.js checks it.
@@ -120,7 +120,7 @@ function examList() {
   $('ex-topics').innerHTML = ts.map(t => `<li><a href="#/examen/${t.id}"${t === exT ? ' aria-current="step"' : ''}${TK[t.id] ? ' class="done"' : ''}>
     <span class="no" aria-hidden="true">${TK[t.id] ? CHECK : t.n}</span><span class="tl">${esc(t.title)}</span><span class="ts">${esc(t.short)}</span>${TK[t.id] ? '<span class="vh">(listo)</span>' : ''}</a></li>`).join('');
 }
-const field = X => ([k, label, hint, kind, opts]) => `<label class="fld${kind === 'text' ? ' wide' : ''}">${esc(label)}${hint && hint !== X.defaults[k] ? ` <span class="opt">${esc(hint)}</span>` : ''}${kind === 'select'
+const field = X => ([k, label, hint, kind, opts]) => `<label class="fld${kind === 'text' || (opts && opts.some(o => o[1].length > 18)) ? ' wide' : ''}">${esc(label)}${hint && hint !== X.defaults[k] ? ` <span class="opt">${esc(hint)}</span>` : ''}${kind === 'select'
   ? `<select class="fv" name="${k}" data-s="${X.key}.${k}">${opts.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('')}</select>`
   : `<input class="fv" name="${k}" autocomplete="off" data-s="${X.key}.${k}"${kind === 'num' ? ' type="number" step="any" inputmode="decimal"' : ' spellcheck="false"'}>`}</label>`;
 function buildExam(id) {
@@ -132,7 +132,7 @@ function buildExam(id) {
   store.set('ditk-exam-last', exT.id);
   $('h-examen').textContent = exX.title;
   const others = EXAMS.filter(X => X !== exX);
-  $('ex-intro').innerHTML = `${esc(exX.intro)}${exX.practice ? ` <a href="${exX.practice}" target="_blank" rel="noopener">Práctica con 10 ejercicios y simulacro</a>.` : ''}${others.length ? `<br><span class="small">Otros controles: ${others.map(X => `<a href="#/examen/${X.topics[0].id}">${esc(X.title)}</a>`).join(' · ')}</span>` : ''}`;
+  $('ex-intro').innerHTML = `${esc(exX.intro)}${exX.guide ? ` <a href="${exX.guide[0]}">${esc(exX.guide[1])}</a>.` : ''}${exX.practice ? ` <a href="${exX.practice}" target="_blank" rel="noopener">Práctica con 10 ejercicios y simulacro</a>.` : ''}${others.length ? `<br><span class="small">Otros controles: ${others.map(X => `<a href="#/examen/${X.topics[0].id}">${esc(X.title)}</a>`).join(' · ')}</span>` : ''}`;
   const next = exX.topics[exT.n] || null;
   $('ex-topic').innerHTML = `<header class="topic-h"><h2><span class="no" aria-hidden="true">${exT.n}</span>${esc(exT.title)}</h2></header>
     <section class="pide" aria-labelledby="ex-h1"><h3 id="ex-h1">Qué te pedirá</h3><p>${esc(exT.pide)}</p><p class="small">Lo que entregas: ${esc(exT.entregas)}</p>
@@ -418,12 +418,22 @@ $('copy').addEventListener('click', () => {
   navigator.clipboard.writeText(txt).then(() => done('Copiada'), () => done('No se pudo copiar'));
 });
 
-// ---- routing: #/examen[/topic], #/calculadoras, #/<calculator id>, #/consulta, #/tabla, #/entrega, #/ejercicio/<page>
-// #/ (and anything unknown) opens Examen until the day of the control, Calculadoras afterwards
-const ROUTES = { calculadoras: ['v-calcs', 'calculadoras', 'Calculadoras'], consulta: ['v-consulta', 'consulta', 'Consulta'],
-  tabla: ['v-tabla', 'consulta', 'Tabla Ø 7–200'], entrega: ['v-entrega', 'consulta', 'Antes de entregar'],
-  reductora: ['v-reductora', 'consulta', 'Tarea 38/39 · Reductora'] };
-for (const [id, t] of EJ) ROUTES['ejercicio/' + id] = ['v-' + id, 'consulta', t];
+// ---- Guía de neumática (neumatica.js): one folding section per topic (their titles are the index), built once
+$('neu-secs').innerHTML = NEU.SECTIONS.map((x, i) => `<details class="sec" id="neu-${x.id}"><summary><h2><span class="sno" aria-hidden="true">${i + 1}</span>${esc(x.title)}</h2></summary><div class="sec-b">${x.html()}</div></details>`).join('');
+// drawings with states (reposo / pulsado...): the buttons show one panel at a time
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  const box = b.closest('[data-states]');
+  box.querySelectorAll('[data-st]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  box.querySelectorAll('[data-stp]').forEach(x => { x.hidden = x.dataset.stp !== b.dataset.st; });
+});
+
+// ---- routing: #/examen[/topic], #/guias, #/neumatica[/section], #/calculadoras, #/<calculator id>, #/tabla, #/entrega, #/ejercicio/<page>
+// #/ (and anything unknown) opens Examen until the day of the control, Calculadoras afterwards. #/consulta is the old name of Guías.
+const ROUTES = { calculadoras: ['v-calcs', 'calculadoras', 'Calculadoras'], guias: ['v-guias', 'guias', 'Guías'], consulta: ['v-guias', 'guias', 'Guías'],
+  neumatica: ['v-neumatica', 'guias', 'Neumática'], tabla: ['v-tabla', 'guias', 'Tabla Ø 7–200'], entrega: ['v-entrega', 'guias', 'Antes de entregar'],
+  reductora: ['v-reductora', 'guias', 'Tarea 38/39 · Reductora'] };
+for (const [id, t] of EJ) ROUTES['ejercicio/' + id] = ['v-' + id, 'guias', t];
 const home = () => EXAMS.some(X => X.date >= today()) ? 'examen' : 'calculadoras';
 let cur = '';
 function render() {
@@ -435,7 +445,7 @@ function render() {
 }
 function route() {
   let h = location.hash.replace(/^#\/?/, ''), topic = null;
-  if (/^examen(\/|$)/.test(h)) [h, topic] = h.split('/');
+  if (/^(examen|neumatica)(\/|$)/.test(h)) [h, topic] = h.split('/');
   if (!BY[h] && !ROUTES[h] && h !== 'examen') h = home();
   cur = h;
   const c = BY[h], [view, top, title] = c ? ['v-calc', 'calculadoras', c.title] : h === 'examen' ? ['v-examen', 'examen', 'Examen ' + curExam().label] : ROUTES[h];
@@ -446,7 +456,11 @@ function route() {
   document.querySelectorAll('[data-ej]').forEach(a => { if (a.getAttribute('href') === '#/' + cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = `${title} · DI Toolkit`;
   render();
-  window.scrollTo(0, 0);
+  const part = h === 'neumatica' && topic && $('neu-' + topic);
+  if (part) { part.open = true; part.scrollIntoView(); }
+  // phones: the topic sits under the intro and the 12 chips, so a chosen topic scrolls into view
+  else if (h === 'examen' && topic && matchMedia('(max-width: 899px)').matches) $('ex-topic').scrollIntoView();
+  else window.scrollTo(0, 0);
 }
 bind(document);
 addEventListener('hashchange', () => { route(); $('main').focus({ preventScroll: true }); });
